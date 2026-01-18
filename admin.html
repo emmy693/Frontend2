@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin</title>
+</head>
+<body>
+  <h1>Admin Login</h1>
+  <input type="password" id="pass" placeholder="Password" />
+  <button onclick="login()">Login</button>
+
+  <div id="users"></div>
+
+  <script>
+    const BACKEND_URL = "https://ai-web-builder-backend.onrender.com";
+
+    function login() {
+      const pass = document.getElementById("pass").value;
+      fetch(BACKEND_URL + "/admin", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ password: pass })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "success") loadUsers();
+        else alert("Wrong password");
+      });
+    }
+
+    function loadUsers() {
+      fetch(BACKEND_URL + "/users")
+      .then(res => res.json())
+      .then(users => {
+        let html = "";
+        users.forEach(u => {
+          html += `
+            <div style="margin:10px; padding:10px; border:1px solid #000;">
+              <p>${u.name} - ${u.type}</p>
+              <p>Approved: ${u.approved}</p>
+              <p>Link: ${u.siteId ? BACKEND_URL + "/site/" + u.siteId : "Not published"}</p>
+              <button onclick="approve(${u.id})">Approve & Publish</button>
+            </div>
+          `;
+        });
+        document.getElementById("users").innerHTML = html;
+      });
+    }
+
+    function approve(id) {
+      fetch(BACKEND_URL + "/approve", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ id })
+      })
+      .then(() => {
+        alert("Approved & Published");
+        loadUsers();
+      });
+    }
+  </script>
+</body>
+</html>
